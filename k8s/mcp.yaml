@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-gateway-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-gateway
+  template:
+    metadata:
+      labels:
+        app: mcp-gateway
+    spec:
+      containers:
+      - name: mcp-gateway
+        image: mcp-gateway:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8000
+        env:
+        - name: ANALYTICS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: omni-mind-config
+              key: ANALYTICS_URL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-gateway-service
+spec:
+  type: NodePort 
+  selector:
+    app: mcp-gateway
+  ports:
+  - port: 8000
+    targetPort: 8000
+    nodePort: 30000 
